@@ -1,0 +1,22 @@
+checks:
+  filesystem:
+    - name: rootfs
+      path: /
+      permission: 660
+      uid: root
+      gid: disk
+      space_threshold: 80
+      space_cycles: 5
+      space_cycles_within: 15
+      inode_threshold: 80
+      read_rate_mb: 1
+      read_rate_mb_cycles: 50
+      read_rate_ops: 500
+      read_rate_ops_cycles: 5
+      write_rate_mb: 1
+      write_rate_mb_cycles: 50
+      write_rate_ops: 500
+      write_rate_ops_cycles: 5
+      service_time: 100
+      service_time_cycles: 3
+      service_time_cycles_within: 5

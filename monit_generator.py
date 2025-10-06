@@ -158,12 +158,28 @@ class MonitGenerator:
         # Process filesystem checks (list with name and path)
         if 'filesystem' in checks:
             for fs_config in checks['filesystem']:
-                # Add optional parameters
+                # Add all optional parameters
                 context = {
                     'name': fs_config.get('name'),
                     'path': fs_config.get('path'),
+                    'permission': fs_config.get('permission'),
+                    'uid': fs_config.get('uid'),
+                    'gid': fs_config.get('gid'),
                     'space_threshold': fs_config.get('space_threshold'),
-                    'inode_threshold': fs_config.get('inode_threshold')
+                    'space_cycles': fs_config.get('space_cycles'),
+                    'space_cycles_within': fs_config.get('space_cycles_within'),
+                    'inode_threshold': fs_config.get('inode_threshold'),
+                    'read_rate_mb': fs_config.get('read_rate_mb'),
+                    'read_rate_mb_cycles': fs_config.get('read_rate_mb_cycles'),
+                    'read_rate_ops': fs_config.get('read_rate_ops'),
+                    'read_rate_ops_cycles': fs_config.get('read_rate_ops_cycles'),
+                    'write_rate_mb': fs_config.get('write_rate_mb'),
+                    'write_rate_mb_cycles': fs_config.get('write_rate_mb_cycles'),
+                    'write_rate_ops': fs_config.get('write_rate_ops'),
+                    'write_rate_ops_cycles': fs_config.get('write_rate_ops_cycles'),
+                    'service_time': fs_config.get('service_time'),
+                    'service_time_cycles': fs_config.get('service_time_cycles'),
+                    'service_time_cycles_within': fs_config.get('service_time_cycles_within')
                 }
                 config = self.render_template('filesystem.monit.j2', context)
                 all_configs.append(config)

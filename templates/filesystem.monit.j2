@@ -1,7 +1,31 @@
 check filesystem {{ name }} with path {{ path }}
+{% if permission %}
+    if failed permission {{ permission }} then unmonitor
+{% endif %}
+{% if uid %}
+    if failed uid "{{ uid }}" then unmonitor
+{% endif %}
+{% if gid %}
+    if failed gid "{{ gid }}" then unmonitor
+{% endif %}
 {% if space_threshold %}
-    if space usage > {{ space_threshold }}% then alert
+    if space usage > {{ space_threshold }}%{% if space_cycles %} for {{ space_cycles }} times within {{ space_cycles_within }} cycles{% endif %} then alert
 {% endif %}
 {% if inode_threshold %}
     if inode usage > {{ inode_threshold }}% then alert
+{% endif %}
+{% if read_rate_mb %}
+    if read rate > {{ read_rate_mb }} MB/s{% if read_rate_mb_cycles %} for {{ read_rate_mb_cycles }} cycles{% endif %} then alert
+{% endif %}
+{% if read_rate_ops %}
+    if read rate > {{ read_rate_ops }} operations/s{% if read_rate_ops_cycles %} for {{ read_rate_ops_cycles }} cycles{% endif %} then alert
+{% endif %}
+{% if write_rate_mb %}
+    if write rate > {{ write_rate_mb }} MB/s{% if write_rate_mb_cycles %} for {{ write_rate_mb_cycles }} cycles{% endif %} then alert
+{% endif %}
+{% if write_rate_ops %}
+    if write rate > {{ write_rate_ops }} operations/s{% if write_rate_ops_cycles %} for {{ write_rate_ops_cycles }} cycles{% endif %} then alert
+{% endif %}
+{% if service_time %}
+    if service time > {{ service_time }} milliseconds{% if service_time_cycles %} for {{ service_time_cycles }} times within {{ service_time_cycles_within }} cycles{% endif %} then alert
 {% endif %}

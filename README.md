@@ -77,6 +77,16 @@ checks:
       path: /
       space_threshold: 85    # Optional
       inode_threshold: 90    # Optional
+    - name: var
+      path: /var
+      permission: 660
+      uid: root
+      gid: disk
+      space_threshold: 80
+      space_cycles: 5
+      space_cycles_within: 15
+      read_rate_mb: 1
+      read_rate_mb_cycles: 50
 
   # System monitoring - optional hostname
   system:
@@ -115,8 +125,24 @@ checks:
 - `timeframe`: Timeframe for total thresholds (default: not checked)
 
 **Filesystem monitoring:**
+- `permission`: Expected permission mode (default: not checked)
+- `uid`: Expected user ID (default: not checked)
+- `gid`: Expected group ID (default: not checked)
 - `space_threshold`: Disk space usage percentage (default: not checked)
+- `space_cycles`: Number of times space threshold must be exceeded (default: not checked)
+- `space_cycles_within`: Number of cycles within which space threshold must be exceeded (default: not checked)
 - `inode_threshold`: Inode usage percentage (default: not checked)
+- `read_rate_mb`: Read rate threshold in MB/s (default: not checked)
+- `read_rate_mb_cycles`: Cycles for read rate MB/s check (default: not checked)
+- `read_rate_ops`: Read rate threshold in operations/s (default: not checked)
+- `read_rate_ops_cycles`: Cycles for read rate operations/s check (default: not checked)
+- `write_rate_mb`: Write rate threshold in MB/s (default: not checked)
+- `write_rate_mb_cycles`: Cycles for write rate MB/s check (default: not checked)
+- `write_rate_ops`: Write rate threshold in operations/s (default: not checked)
+- `write_rate_ops_cycles`: Cycles for write rate operations/s check (default: not checked)
+- `service_time`: Service time threshold in milliseconds (default: not checked)
+- `service_time_cycles`: Number of times service time threshold must be exceeded (default: not checked)
+- `service_time_cycles_within`: Number of cycles within which service time threshold must be exceeded (default: not checked)
 
 ## Available Templates
 

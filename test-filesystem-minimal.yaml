@@ -1,0 +1,6 @@
+checks:
+  filesystem:
+    - name: root
+      path: /
+      space_threshold: 90
+      inode_threshold: 95
