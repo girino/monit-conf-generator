@@ -1,0 +1,10 @@
+checks:
+  website:
+    - example.com  # Simple format - should use https and port 443
+    - domain: http.example.com
+      protocol: http  # Should infer port 80
+    - domain: https.example.com
+      protocol: https  # Should infer port 443
+    - domain: custom.example.com
+      protocol: https
+      port: 8443  # Explicit port should be used

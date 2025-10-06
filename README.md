@@ -95,7 +95,7 @@ checks:
 
 **Website monitoring:**
 - `protocol`: http or https (default: https)
-- `port`: Port number (default: 443 for https, 80 for http)
+- `port`: Port number (auto-inferred: 443 for https, 80 for http, if not specified)
 - `request_path`: HTTP request path (default: "/")
 - `status`: Expected HTTP status code (default: 200)
 - `cert_days`: Certificate validity days (HTTPS only)

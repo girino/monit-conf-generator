@@ -83,10 +83,16 @@ class MonitGenerator:
             for website_config in checks['website']:
                 if isinstance(website_config, dict):
                     # Use provided parameters with defaults
+                    protocol = website_config.get('protocol', 'https')
+                    port = website_config.get('port')
+                    if not port:
+                        # Infer port from protocol
+                        port = 443 if protocol == 'https' else 80
+                    
                     context = {
                         'domain': website_config.get('domain'),
-                        'protocol': website_config.get('protocol', 'https'),
-                        'port': website_config.get('port'),
+                        'protocol': protocol,
+                        'port': port,
                         'request_path': website_config.get('request_path', '/'),
                         'status': website_config.get('status', 200),
                         'cert_days': website_config.get('cert_days'),
@@ -98,6 +104,7 @@ class MonitGenerator:
                     context = {
                         'domain': website_config,
                         'protocol': 'https',
+                        'port': 443,  # Inferred from https protocol
                         'request_path': '/',
                         'status': 200,
                         'timeout': 30,
