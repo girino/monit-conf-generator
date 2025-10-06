@@ -1,11 +1,10 @@
 default:
   daemon_interval: 30
-  mail_format:
-    from: "$SMTPFROM"
-    subject: "$SERVICE @ $HOST - $EVENT at $DATE"
+  mail_format: {}
   mailserver:
     host: "$SMTPHOST"
     port: "$SMTPPORT"
+    from: "$SMTPFROM"
     username: "$SMTPUSER"
     password: "$SMTPPASS"
     ssl: "$SMTPSSL"

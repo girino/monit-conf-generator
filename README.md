@@ -46,12 +46,11 @@ The `default` section contains global monit settings:
 ```yaml
 default:
   daemon_interval: 30                    # Check interval in seconds (default: 30)
-  mail_format:                           # Email format settings
-    from: "$SMTPFROM"
-    subject: "$SERVICE @ $HOST - $EVENT at $DATE"
+  mail_format: {}                       # Email format settings (subject is fixed)
   mailserver:                           # SMTP server settings
     host: "$SMTPHOST"
     port: "$SMTPPORT"
+    from: "$SMTPFROM"                   # From email address
     username: "$SMTPUSER"
     password: "$SMTPPASS"
     ssl: "$SMTPSSL"

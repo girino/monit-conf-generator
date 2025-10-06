@@ -2,15 +2,15 @@
 # Timed every {{ daemon_interval | default(30) }} secs
 set daemon {{ daemon_interval | default(30) }}
 
-{% if mail_format %}
-set mail-format {
-    from: {{ mail_format.from | default('$SMTPFROM') }}
-    subject: {{ mail_format.subject | default('$SERVICE @ $HOST - $EVENT at $DATE') }}
-}
-{% endif %}
-
 {% if mailserver %}
+set mail-format {
+    subject: $SERVICE @ $HOST - $EVENT at $DATE
+}
+
 set mailserver {{ mailserver.host | default('$SMTPHOST') }} port {{ mailserver.port | default('$SMTPPORT') }}
+{% if mailserver.from %}
+    from {{ mailserver.from }}
+{% endif %}
 {% if mailserver.username %}
     username "{{ mailserver.username | default('$SMTPUSER') }}" password "{{ mailserver.password | default('$SMTPPASS') }}"
 {% endif %}
