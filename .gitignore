@@ -43,3 +43,6 @@ Thumbs.db
 # Project specific
 generated/
 *.monit
+
+# Environment variables
+.env

@@ -8,9 +8,11 @@ import os
 import sys
 from pathlib import Path
 from typing import Dict, Any, List
+import re
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
+from dotenv import load_dotenv
 
 
 class MonitGenerator:
@@ -30,6 +32,26 @@ class MonitGenerator:
             trim_blocks=True,
             lstrip_blocks=True
         )
+        
+        # Load .env file if it exists
+        self.load_env_file()
+    
+    def load_env_file(self):
+        """Load environment variables from .env file if it exists."""
+        env_file = Path('.env')
+        if env_file.exists():
+            load_dotenv(env_file)
+    
+    def resolve_env_variables(self, content: str) -> str:
+        """Resolve environment variables in content like $VAR or ${VAR}."""
+        def replace_var(match):
+            var_name = match.group(1)
+            return os.getenv(var_name, match.group(0))  # Return original if not found
+        
+        # Replace $VAR and ${VAR} patterns
+        content = re.sub(r'\$\{([^}]+)\}', replace_var, content)
+        content = re.sub(r'\$([A-Za-z_][A-Za-z0-9_]*)', replace_var, content)
+        return content
     
     def load_config(self, config_file: str) -> Dict[str, Any]:
         """Load configuration from YAML file."""
@@ -41,9 +63,10 @@ class MonitGenerator:
             return yaml.safe_load(f)
     
     def render_template(self, template_name: str, context: Dict[str, Any]) -> str:
-        """Render Jinja2 template with given context."""
+        """Render Jinja2 template with given context and resolve environment variables."""
         template = self.jinja_env.get_template(template_name)
-        return template.render(**context)
+        content = template.render(**context)
+        return self.resolve_env_variables(content)
     
     def generate_config(self, content: str, output_filename: str) -> Path:
         """Write generated content to output file."""

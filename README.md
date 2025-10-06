@@ -21,8 +21,31 @@ A simple tool for generating Monit configuration files from YAML using default t
    ```bash
    pip install -r requirements.txt
    ```
+4. Set up environment variables (optional):
+   ```bash
+   cp env.example .env
+   # Edit .env with your actual values
+   ```
 
 ## Usage
+
+### Environment Variables
+
+The generator supports environment variables in templates using `$VARIABLE` or `${VARIABLE}` syntax. Variables can be provided in two ways:
+
+1. **Using a .env file** (recommended):
+   ```bash
+   # Copy the example file
+   cp env.example .env
+   # Edit .env with your values
+   ```
+
+2. **Using system environment variables**:
+   ```bash
+   export SMTPHOST=smtp.example.com
+   export SMTPPASS=your_password
+   python monit_generator.py config.yaml
+   ```
 
 ### List Available Templates
 ```bash

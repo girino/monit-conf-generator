@@ -1,0 +1,23 @@
+default:
+  daemon_interval: 30
+  mailserver:
+    host: "$SMTPHOST"
+    port: "$SMTPPORT"
+    from: "$SMTPFROM"
+    username: "$SMTPUSER"
+    password: "$SMTPPASS"
+    ssl: "$SMTPSSL"
+  alert_email: "$ALERTEMAIL"
+  mmonit:
+    url: "https://$MMONITUSER:$MMONITPASS@$MMONITHOST/collector"
+  httpd:
+    port: 2812
+    allows:
+      - "localhost"
+      - "$MMONITHOST"
+    basic_auth:
+      user: "$LOCALUSER"
+      password: "$LOCALPASS"
+
+checks:
+  system-updates: true
