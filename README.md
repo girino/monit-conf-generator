@@ -128,6 +128,14 @@ checks:
   system:
     hostname: myserver
 
+  # System updates monitoring (generates both script and monit config)
+  system-updates: true
+  # Or with custom configuration:
+  # system-updates:
+  #   name: "daily-updates-check"
+  #   schedule: "0 6 * * *"  # Daily at 6 AM
+  #   script_path: "/usr/local/bin/check_updates.sh"
+
   # Out-of-the-box service templates (no parameters needed)
   nginx: true
   apache: true
@@ -189,6 +197,13 @@ checks:
 - **filesystem**: Disk space and inode monitoring
 - **system**: System load and memory monitoring
 
+### System Updates Monitoring
+- **system-updates**: Generates both a bash script and monit configuration for checking available system updates
+  - Creates `check_updates.sh` script in `generated/bin/` directory
+  - Script checks for available apt updates and exits with status 1 if updates are available
+  - Monit configuration monitors the script and alerts when updates are available
+  - Supports custom scheduling with cron-style format
+
 ### Out-of-the-Box Service Templates
 - **nginx**: Nginx process monitoring
 - **apache**: Apache process monitoring
@@ -209,6 +224,7 @@ checks:
   filesystem:
     - name: root
       path: /
+  system-updates: true
   nginx: true
 ```
 

@@ -53,6 +53,25 @@ class MonitGenerator:
             f.write(content)
         
         return output_path
+
+    def generate_updates_script(self, config: Dict[str, Any]) -> Path:
+        """Generate the check_updates.sh script."""
+        # Create bin directory
+        bin_dir = self.output_dir / 'bin'
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Render the script template
+        script_content = self.render_template('check_updates.sh.j2', config)
+        
+        # Write the script
+        script_path = bin_dir / 'check_updates.sh'
+        with open(script_path, 'w') as f:
+            f.write(script_content)
+        
+        # Make the script executable
+        script_path.chmod(0o755)
+        
+        return script_path
     
     def create_symlink(self, config_file: Path, target_dir: str = "/etc/monit/conf-enabled") -> None:
         """Create symlink to monit conf-enabled directory."""
@@ -192,6 +211,20 @@ class MonitGenerator:
             else:
                 # Default hostname
                 config = self.render_template('system.monit.j2', {'hostname': 'localhost'})
+            all_configs.append(config)
+        
+        # Process system-updates (generates both script and monit config)
+        if 'system-updates' in checks and checks['system-updates']:
+            updates_config = checks['system-updates']
+            if isinstance(updates_config, dict):
+                # Generate the bash script
+                self.generate_updates_script(updates_config)
+                # Generate the monit config
+                config = self.render_template('system-updates.monit.j2', updates_config)
+            else:
+                # Simple boolean true - use defaults
+                self.generate_updates_script({})
+                config = self.render_template('system-updates.monit.j2', {})
             all_configs.append(config)
         
         # Process out-of-the-box service templates

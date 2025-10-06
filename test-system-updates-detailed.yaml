@@ -1,0 +1,9 @@
+default:
+  daemon_interval: 30
+  alert_email: "admin@example.com"
+
+checks:
+  system-updates:
+    name: "daily-updates-check"
+    schedule: "0 6 * * *"  # Daily at 6 AM
+    script_path: "/usr/local/bin/check_updates.sh"

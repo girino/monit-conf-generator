@@ -1,0 +1,5 @@
+check program {{ name | default('system-updates') }} with path "{{ script_path | default('/etc/monit/bin/check_updates.sh') }}"
+{% if schedule %}
+   every "{{ schedule | default('0 0 * * *') }}"
+{% endif %}
+   if status != 0 then alert
