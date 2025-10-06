@@ -1,0 +1,4 @@
+check network {{ interface }} with interface {{ interface }}
+    if failed link then alert
+    if changed link then alert
+    if saturation > 90% then alert

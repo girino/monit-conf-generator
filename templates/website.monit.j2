@@ -1,0 +1,10 @@
+check host {{ domain }} with address {{ domain }}
+    if failed
+        protocol https
+        port 443
+        request "/"
+        status = 200
+        and certificate valid > 29 days
+        timeout 30 seconds
+        for 3 cycles
+    then alert

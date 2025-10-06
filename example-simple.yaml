@@ -1,0 +1,13 @@
+checks:
+  # Minimal configuration - just essential monitoring
+  website:
+    - example.com
+  
+  network:
+    - eth0
+  
+  filesystem:
+    - name: root
+      path: /
+  
+  nginx: true

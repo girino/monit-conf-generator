@@ -1,0 +1,43 @@
+checks:
+  # Comprehensive monitoring setup
+  
+  # Multiple websites
+  website:
+    - api.example.com
+    - www.example.com
+    - admin.example.com
+  
+  # Multiple processes
+  process:
+    - match: /usr/sbin/nginx
+      name: nginx
+    - match: /usr/sbin/mysqld
+      name: mysql
+    - match: /opt/myapp/main
+      name: myapp
+  
+  # Multiple network interfaces
+  network:
+    - eth0
+    - wlan0
+  
+  # Multiple filesystems
+  filesystem:
+    - name: root
+      path: /
+    - name: var
+      path: /var
+    - name: home
+      path: /home
+  
+  # System monitoring
+  system:
+    hostname: production-server
+  
+  # All common services
+  nginx: true
+  apache: true
+  mysql: true
+  postgresql: true
+  redis: true
+  ssh: true

@@ -1,0 +1,31 @@
+checks:
+  # Website monitoring - simple list of domains
+  website:
+    - web1.example.com
+    - google.com
+    - web2.example.com
+
+  # Process monitoring - list with match and name
+  process:
+    - match: /home/exec
+      name: exec
+    - match: /opt/main.exe
+      name: example-opt
+
+  # Network interface monitoring - simple list of interfaces
+  network:
+    - eth0
+
+  # Filesystem monitoring - list with name and path
+  filesystem:
+    - name: rootfs
+      path: /
+
+  # System monitoring - optional hostname
+  system:
+    hostname: myserver
+
+  # Out-of-the-box service templates (no parameters needed)
+  nginx: true
+  apache: true
+  mysql: true

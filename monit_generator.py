@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""
+Monit Generator - Generate Monit configuration files from YAML using default templates
+"""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+from typing import Dict, Any, List
+
+import yaml
+from jinja2 import Environment, FileSystemLoader
+
+
+class MonitGenerator:
+    """Generate Monit configurations from YAML using default templates."""
+    
+    def __init__(self, templates_dir: str = "templates", output_dir: str = "generated"):
+        self.templates_dir = Path(templates_dir)
+        self.output_dir = Path(output_dir)
+        
+        # Ensure directories exist
+        self.templates_dir.mkdir(exist_ok=True)
+        self.output_dir.mkdir(exist_ok=True)
+        
+        # Initialize Jinja2 environment
+        self.jinja_env = Environment(
+            loader=FileSystemLoader(str(self.templates_dir)),
+            trim_blocks=True,
+            lstrip_blocks=True
+        )
+    
+    def load_config(self, config_file: str) -> Dict[str, Any]:
+        """Load configuration from YAML file."""
+        config_path = Path(config_file)
+        if not config_path.exists():
+            raise FileNotFoundError(f"Configuration file not found: {config_path}")
+        
+        with open(config_path, 'r') as f:
+            return yaml.safe_load(f)
+    
+    def render_template(self, template_name: str, context: Dict[str, Any]) -> str:
+        """Render Jinja2 template with given context."""
+        template = self.jinja_env.get_template(template_name)
+        return template.render(**context)
+    
+    def generate_config(self, content: str, output_filename: str) -> Path:
+        """Write generated content to output file."""
+        output_path = self.output_dir / output_filename
+        
+        with open(output_path, 'w') as f:
+            f.write(content)
+        
+        return output_path
+    
+    def create_symlink(self, config_file: Path, target_dir: str = "/etc/monit/conf-enabled") -> None:
+        """Create symlink to monit conf-enabled directory."""
+        target_path = Path(target_dir)
+        if not target_path.exists():
+            print(f"Warning: Target directory {target_dir} does not exist")
+            return
+        
+        symlink_path = target_path / config_file.name
+        if symlink_path.exists():
+            print(f"Warning: Symlink {symlink_path} already exists")
+            return
+        
+        try:
+            symlink_path.symlink_to(config_file.absolute())
+            print(f"Created symlink: {symlink_path} -> {config_file}")
+        except PermissionError:
+            print(f"Error: Permission denied creating symlink in {target_dir}")
+        except Exception as e:
+            print(f"Error creating symlink: {e}")
+    
+    def process_checks(self, checks: Dict[str, Any]) -> str:
+        """Process all checks from configuration and generate monit config."""
+        all_configs = []
+        
+        # Process website checks (simple list of domains)
+        if 'website' in checks:
+            for domain in checks['website']:
+                config = self.render_template('website.monit.j2', {'domain': domain})
+                all_configs.append(config)
+        
+        # Process process checks (list with match and name)
+        if 'process' in checks:
+            for proc_config in checks['process']:
+                if isinstance(proc_config, dict):
+                    config = self.render_template('process.monit.j2', proc_config)
+                else:
+                    # Simple string format: use as both name and match
+                    config = self.render_template('process.monit.j2', {
+                        'name': proc_config,
+                        'match': proc_config
+                    })
+                all_configs.append(config)
+        
+        # Process network checks (simple list of interfaces)
+        if 'network' in checks:
+            for interface in checks['network']:
+                config = self.render_template('network.monit.j2', {'interface': interface})
+                all_configs.append(config)
+        
+        # Process filesystem checks (list with name and path)
+        if 'filesystem' in checks:
+            for fs_config in checks['filesystem']:
+                config = self.render_template('filesystem.monit.j2', fs_config)
+                all_configs.append(config)
+        
+        # Process system checks (optional hostname)
+        if 'system' in checks:
+            system_config = checks['system']
+            if isinstance(system_config, dict) and 'hostname' in system_config:
+                config = self.render_template('system.monit.j2', system_config)
+            else:
+                # Default hostname
+                config = self.render_template('system.monit.j2', {'hostname': 'localhost'})
+            all_configs.append(config)
+        
+        # Process out-of-the-box service templates
+        service_templates = ['nginx', 'apache', 'mysql', 'postgresql', 'redis', 'ssh']
+        for service in service_templates:
+            if service in checks and checks[service]:
+                config = self.render_template(f'{service}.monit.j2', {})
+                all_configs.append(config)
+        
+        return '\n\n'.join(all_configs)
+    
+    def generate_from_yaml(self, config_file: str) -> Path:
+        """Generate monit configuration from YAML file."""
+        config_data = self.load_config(config_file)
+        
+        if 'checks' not in config_data:
+            raise ValueError("Configuration must have a 'checks' section")
+        
+        # Generate all configurations
+        monit_config = self.process_checks(config_data['checks'])
+        
+        # Write to output file
+        output_filename = Path(config_file).stem + '.monit'
+        return self.generate_config(monit_config, output_filename)
+
+
+def main():
+    """Main CLI entry point."""
+    parser = argparse.ArgumentParser(description='Generate Monit configuration from YAML using default templates')
+    parser.add_argument('config_file', nargs='?', help='YAML configuration file')
+    parser.add_argument('--templates-dir', default='templates', help='Templates directory')
+    parser.add_argument('--output-dir', default='generated', help='Output directory')
+    parser.add_argument('--link', action='store_true', help='Create symlink to /etc/monit/conf-enabled/')
+    parser.add_argument('--list-templates', action='store_true', help='List available templates')
+    
+    args = parser.parse_args()
+    
+    if args.list_templates:
+        templates_dir = Path(args.templates_dir)
+        if templates_dir.exists():
+            print("Available templates:")
+            for template_file in templates_dir.glob('*.monit.j2'):
+                template_name = template_file.stem
+                print(f"  {template_name}")
+        else:
+            print("No templates found")
+        return 0
+    
+    if not args.config_file:
+        parser.error("config_file is required unless using --list-templates")
+    
+    try:
+        generator = MonitGenerator(
+            templates_dir=args.templates_dir,
+            output_dir=args.output_dir
+        )
+        
+        # Generate monit configuration
+        config_file = generator.generate_from_yaml(args.config_file)
+        print(f"Generated config: {config_file}")
+        
+        if args.link:
+            generator.create_symlink(config_file)
+        
+        return 0
+        
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
