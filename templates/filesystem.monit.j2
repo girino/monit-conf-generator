@@ -1,3 +1,7 @@
 check filesystem {{ name }} with path {{ path }}
-    if space usage > 90% then alert
-    if inode usage > 90% then alert
+{% if space_threshold %}
+    if space usage > {{ space_threshold }}% then alert
+{% endif %}
+{% if inode_threshold %}
+    if inode usage > {{ inode_threshold }}% then alert
+{% endif %}

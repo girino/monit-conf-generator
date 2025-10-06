@@ -1,0 +1,42 @@
+checks:
+  # Website monitoring with custom parameters
+  website:
+    - domain: api.example.com
+      protocol: https
+      port: 443
+      request_path: "/health"
+      status: 200
+      cert_days: 30
+      timeout: 10
+      cycles: 1
+    - example.com  # Simple format still works
+
+  # Process monitoring with custom thresholds
+  process:
+    - match: /usr/bin/myapp
+      name: myapp
+      memory_threshold: 70
+      cpu_threshold: 60
+
+  # Network monitoring with custom thresholds
+  network:
+    - interface: eth0
+      saturation_threshold: 80
+      download_threshold: "100 MB/s"
+      upload_threshold: "50 MB/s"
+      total_downloaded_threshold: "50 GB"
+      total_uploaded_threshold: "25 GB"
+      timeframe: "hour"
+
+  # Filesystem monitoring with custom thresholds
+  filesystem:
+    - name: root
+      path: /
+      space_threshold: 85
+      inode_threshold: 90
+    - name: var
+      path: /var
+      space_threshold: 80
+
+  nginx: true
+  mysql: true

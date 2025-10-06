@@ -1,4 +1,18 @@
 check network {{ interface }} with interface {{ interface }}
     if failed link then alert
     if changed link then alert
-    if saturation > 90% then alert
+{% if saturation_threshold %}
+    if saturation > {{ saturation_threshold }}% then alert
+{% endif %}
+{% if download_threshold %}
+    if download > {{ download_threshold }} then alert
+{% endif %}
+{% if upload_threshold %}
+    if upload > {{ upload_threshold }} then alert
+{% endif %}
+{% if total_downloaded_threshold and timeframe %}
+    if total downloaded > {{ total_downloaded_threshold }} in last {{ timeframe }} then alert
+{% endif %}
+{% if total_uploaded_threshold and timeframe %}
+    if total uploaded > {{ total_uploaded_threshold }} in last {{ timeframe }} then alert
+{% endif %}

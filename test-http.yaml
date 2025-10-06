@@ -1,0 +1,7 @@
+checks:
+  website:
+    - domain: http.example.com
+      protocol: http
+      port: 80
+      request_path: "/"
+      status: 200

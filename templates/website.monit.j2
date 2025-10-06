@@ -1,10 +1,16 @@
 check host {{ domain }} with address {{ domain }}
     if failed
-        protocol https
-        port 443
-        request "/"
-        status = 200
-        and certificate valid > 29 days
-        timeout 30 seconds
-        for 3 cycles
+{% if port %}
+        port {{ port }}
+{% endif %}
+        protocol {{ protocol }}
+{% if request_path %}
+        request "{{ request_path }}"
+{% endif %}
+        status = {{ status }}
+{% if protocol == 'https' and cert_days %}
+        and certificate valid > {{ cert_days }} days
+{% endif %}
+        timeout {{ timeout }} seconds
+        for {{ cycles }} cycles
     then alert

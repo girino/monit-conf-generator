@@ -78,35 +78,87 @@ class MonitGenerator:
         """Process all checks from configuration and generate monit config."""
         all_configs = []
         
-        # Process website checks (simple list of domains)
+        # Process website checks (list of domains with optional parameters)
         if 'website' in checks:
-            for domain in checks['website']:
-                config = self.render_template('website.monit.j2', {'domain': domain})
+            for website_config in checks['website']:
+                if isinstance(website_config, dict):
+                    # Use provided parameters with defaults
+                    context = {
+                        'domain': website_config.get('domain'),
+                        'protocol': website_config.get('protocol', 'https'),
+                        'port': website_config.get('port'),
+                        'request_path': website_config.get('request_path', '/'),
+                        'status': website_config.get('status', 200),
+                        'cert_days': website_config.get('cert_days'),
+                        'timeout': website_config.get('timeout', 30),
+                        'cycles': website_config.get('cycles', 3)
+                    }
+                else:
+                    # Simple string format: just domain with defaults
+                    context = {
+                        'domain': website_config,
+                        'protocol': 'https',
+                        'request_path': '/',
+                        'status': 200,
+                        'timeout': 30,
+                        'cycles': 3
+                    }
+                config = self.render_template('website.monit.j2', context)
                 all_configs.append(config)
         
         # Process process checks (list with match and name)
         if 'process' in checks:
             for proc_config in checks['process']:
                 if isinstance(proc_config, dict):
-                    config = self.render_template('process.monit.j2', proc_config)
+                    # Add optional parameters
+                    context = {
+                        'name': proc_config.get('name'),
+                        'match': proc_config.get('match'),
+                        'memory_threshold': proc_config.get('memory_threshold'),
+                        'cpu_threshold': proc_config.get('cpu_threshold')
+                    }
                 else:
                     # Simple string format: use as both name and match
-                    config = self.render_template('process.monit.j2', {
+                    context = {
                         'name': proc_config,
                         'match': proc_config
-                    })
+                    }
+                config = self.render_template('process.monit.j2', context)
                 all_configs.append(config)
         
-        # Process network checks (simple list of interfaces)
+        # Process network checks (list of interfaces with optional parameters)
         if 'network' in checks:
-            for interface in checks['network']:
-                config = self.render_template('network.monit.j2', {'interface': interface})
+            for network_config in checks['network']:
+                if isinstance(network_config, dict):
+                    # Use provided parameters
+                    context = {
+                        'interface': network_config.get('interface'),
+                        'saturation_threshold': network_config.get('saturation_threshold'),
+                        'download_threshold': network_config.get('download_threshold'),
+                        'upload_threshold': network_config.get('upload_threshold'),
+                        'total_downloaded_threshold': network_config.get('total_downloaded_threshold'),
+                        'total_uploaded_threshold': network_config.get('total_uploaded_threshold'),
+                        'timeframe': network_config.get('timeframe')
+                    }
+                else:
+                    # Simple string format: just interface
+                    context = {
+                        'interface': network_config
+                    }
+                config = self.render_template('network.monit.j2', context)
                 all_configs.append(config)
         
         # Process filesystem checks (list with name and path)
         if 'filesystem' in checks:
             for fs_config in checks['filesystem']:
-                config = self.render_template('filesystem.monit.j2', fs_config)
+                # Add optional parameters
+                context = {
+                    'name': fs_config.get('name'),
+                    'path': fs_config.get('path'),
+                    'space_threshold': fs_config.get('space_threshold'),
+                    'inode_threshold': fs_config.get('inode_threshold')
+                }
+                config = self.render_template('filesystem.monit.j2', context)
                 all_configs.append(config)
         
         # Process system checks (optional hostname)

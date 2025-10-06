@@ -37,33 +37,46 @@ python monit_generator.py config.yaml --link  # Also create symlink to /etc/moni
 
 ## Configuration Format
 
-Create a YAML file with a `checks` section:
+Create a YAML file with a `checks` section. Each monitoring type supports both simple and detailed formats:
 
 ```yaml
 checks:
-  # Website monitoring - simple list of domains
+  # Website monitoring - simple list or detailed configuration
   website:
-    - example.com
-    - api.example.com
+    - example.com  # Simple format
+    - domain: api.example.com
+      protocol: https
+      port: 443
+      request_path: "/health"
+      status: 200
+      cert_days: 30
+      timeout: 10
+      cycles: 1
 
   # Process monitoring - list with match and name
   process:
     - match: /usr/bin/myapp
       name: myapp
-    - match: /opt/service/main
-      name: service
+      memory_threshold: 70  # Optional
+      cpu_threshold: 60     # Optional
 
-  # Network interface monitoring - simple list of interfaces
+  # Network interface monitoring - simple list or detailed
   network:
-    - eth0
-    - wlan0
+    - eth0  # Simple format
+    - interface: wlan0
+      saturation_threshold: 80
+      download_threshold: "100 MB/s"
+      upload_threshold: "50 MB/s"
+      total_downloaded_threshold: "50 GB"
+      total_uploaded_threshold: "25 GB"
+      timeframe: "hour"
 
   # Filesystem monitoring - list with name and path
   filesystem:
     - name: root
       path: /
-    - name: var
-      path: /var
+      space_threshold: 85    # Optional
+      inode_threshold: 90    # Optional
 
   # System monitoring - optional hostname
   system:
@@ -77,6 +90,33 @@ checks:
   redis: true
   ssh: true
 ```
+
+### Optional Parameters
+
+**Website monitoring:**
+- `protocol`: http or https (default: https)
+- `port`: Port number (default: 443 for https, 80 for http)
+- `request_path`: HTTP request path (default: "/")
+- `status`: Expected HTTP status code (default: 200)
+- `cert_days`: Certificate validity days (HTTPS only)
+- `timeout`: Timeout in seconds (default: 30)
+- `cycles`: Cycles before alerting (default: 3)
+
+**Process monitoring:**
+- `memory_threshold`: Memory usage percentage (default: not checked)
+- `cpu_threshold`: CPU usage percentage (default: not checked)
+
+**Network monitoring:**
+- `saturation_threshold`: Interface saturation percentage (default: not checked)
+- `download_threshold`: Download rate threshold (default: not checked)
+- `upload_threshold`: Upload rate threshold (default: not checked)
+- `total_downloaded_threshold`: Total downloaded data threshold (default: not checked)
+- `total_uploaded_threshold`: Total uploaded data threshold (default: not checked)
+- `timeframe`: Timeframe for total thresholds (default: not checked)
+
+**Filesystem monitoring:**
+- `space_threshold`: Disk space usage percentage (default: not checked)
+- `inode_threshold`: Inode usage percentage (default: not checked)
 
 ## Available Templates
 
