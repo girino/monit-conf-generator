@@ -58,6 +58,25 @@ python monit_generator.py config.yaml
 python monit_generator.py config.yaml --link  # Also create symlink to /etc/monit/conf-enabled/
 ```
 
+**Output Structure:**
+Each configuration generates files in its own folder:
+```
+generated/
+├── production-config/
+│   ├── production-config.monit
+│   └── bin/
+│       └── check_updates.sh
+└── test-config/
+    ├── test-config.monit
+    └── bin/
+        └── check_updates.sh
+```
+
+- **Config folder**: Named after the YAML file (without extension)
+- **Monit file**: `{config-name}.monit` inside the config folder
+- **Scripts**: `bin/` directory with executable scripts (if system-updates is enabled)
+- **Clean generation**: Existing folders are removed and recreated for clean output
+
 ## Configuration Format
 
 Create a YAML file with optional `default` and `checks` sections. The `default` section contains global monit settings, while `checks` defines monitoring targets.

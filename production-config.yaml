@@ -1,0 +1,49 @@
+default:
+  daemon_interval: 30
+  mailserver:
+    host: "$SMTPHOST"
+    port: "$SMTPPORT"
+    from: "$SMTPFROM"
+    username: "$SMTPUSER"
+    password: "$SMTPPASS"
+    ssl: "$SMTPSSL"
+  alert_email: "$ALERTEMAIL"
+  mmonit:
+    url: "https://$MMONITUSER:$MMONITPASS@$MMONITHOST/collector"
+  httpd:
+    port: 2812
+    ssl:
+      enable: true
+      pemfile: "/etc/monit/certs/monit.pem"
+      allowselfcertification: true
+    allows:
+      - "localhost"
+      - "$MMONITHOST"
+    basic_auth:
+      user: "$LOCALUSER"
+      password: "$LOCALPASS"
+
+checks:
+  # System updates monitoring
+  system-updates: true
+
+  # Network interface monitoring
+  network:
+    - interface: eth0
+
+  # Filesystem monitoring
+  filesystem:
+    - name: rootfs
+      path: /
+
+  # System monitoring
+  system: {}
+
+  # Process monitoring for wot-relay
+  process:
+    - name: wot-relay
+      match: "wot-relay"
+
+  # Website monitoring
+  website:
+    - domain: wot.girino.org
