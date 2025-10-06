@@ -1,0 +1,33 @@
+default:
+  daemon_interval: 30
+  mail_format:
+    from: "$SMTPFROM"
+    subject: "$SERVICE @ $HOST - $EVENT at $DATE"
+  mailserver:
+    host: "$SMTPHOST"
+    port: "$SMTPPORT"
+    username: "$SMTPUSER"
+    password: "$SMTPPASS"
+    ssl: "$SMTPSSL"
+  alert_email: "$ALERTEMAIL"
+  mmonit:
+    url: "https://$MMONITUSER:$MMONITPASS@$MMONITHOST/collector"
+  httpd:
+    port: 2812
+    ssl:
+      enable: true
+      pemfile: "/etc/monit/certs/monit.pem"
+      allowselfcertification: true
+    allows:
+      - "localhost"
+      - "$MMONITHOST"
+    basic_auth:
+      user: "$LOCALUSER"
+      password: "$LOCALPASS"
+
+checks:
+  website:
+    - example.com
+  process:
+    - name: nginx
+      match: "nginx: master"

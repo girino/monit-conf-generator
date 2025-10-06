@@ -207,15 +207,29 @@ class MonitGenerator:
         """Generate monit configuration from YAML file."""
         config_data = self.load_config(config_file)
         
-        if 'checks' not in config_data:
-            raise ValueError("Configuration must have a 'checks' section")
+        # Generate default configuration if present
+        default_config_content = ""
+        if 'default' in config_data:
+            default_config_content = self.render_template('default.monit.j2', config_data['default'])
         
-        # Generate all configurations
-        monit_config = self.process_checks(config_data['checks'])
+        # Generate checks configuration if present
+        checks_config_content = ""
+        if 'checks' in config_data:
+            checks_config_content = self.process_checks(config_data['checks'])
+        
+        # Combine default and checks configurations
+        if default_config_content and checks_config_content:
+            monit_config_content = default_config_content + "\n\n" + checks_config_content
+        elif default_config_content:
+            monit_config_content = default_config_content
+        elif checks_config_content:
+            monit_config_content = checks_config_content
+        else:
+            raise ValueError("Configuration must have either a 'default' or 'checks' section")
         
         # Write to output file
         output_filename = Path(config_file).stem + '.monit'
-        return self.generate_config(monit_config, output_filename)
+        return self.generate_config(monit_config_content, output_filename)
 
 
 def main():

@@ -1,0 +1,6 @@
+default:
+  daemon_interval: 60
+  alert_email: "admin@example.com"
+
+checks:
+  system: {}

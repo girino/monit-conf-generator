@@ -37,7 +37,44 @@ python monit_generator.py config.yaml --link  # Also create symlink to /etc/moni
 
 ## Configuration Format
 
-Create a YAML file with a `checks` section. Each monitoring type supports both simple and detailed formats:
+Create a YAML file with optional `default` and `checks` sections. The `default` section contains global monit settings, while `checks` defines monitoring targets.
+
+### Default Configuration
+
+The `default` section contains global monit settings:
+
+```yaml
+default:
+  daemon_interval: 30                    # Check interval in seconds (default: 30)
+  mail_format:                           # Email format settings
+    from: "$SMTPFROM"
+    subject: "$SERVICE @ $HOST - $EVENT at $DATE"
+  mailserver:                           # SMTP server settings
+    host: "$SMTPHOST"
+    port: "$SMTPPORT"
+    username: "$SMTPUSER"
+    password: "$SMTPPASS"
+    ssl: "$SMTPSSL"
+  alert_email: "$ALERTEMAIL"            # Alert recipient email
+  mmonit:                               # M/Monit collector settings
+    url: "https://$MMONITUSER:$MMONITPASS@$MMONITHOST/collector"
+  httpd:                                # Web interface settings
+    port: 2812
+    ssl:
+      enable: true
+      pemfile: "/etc/monit/certs/monit.pem"
+      allowselfcertification: true
+    allows:                              # Allowed hosts
+      - "localhost"
+      - "$MMONITHOST"
+    basic_auth:                         # Basic authentication
+      user: "$LOCALUSER"
+      password: "$LOCALPASS"
+```
+
+### Monitoring Configuration
+
+Each monitoring type supports both simple and detailed formats:
 
 ```yaml
 checks:

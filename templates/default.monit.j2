@@ -1,0 +1,45 @@
+# Monit default configuration
+# Timed every {{ daemon_interval | default(30) }} secs
+set daemon {{ daemon_interval | default(30) }}
+
+{% if mail_format %}
+set mail-format {
+    from: {{ mail_format.from | default('$SMTPFROM') }}
+    subject: {{ mail_format.subject | default('$SERVICE @ $HOST - $EVENT at $DATE') }}
+}
+{% endif %}
+
+{% if mailserver %}
+set mailserver {{ mailserver.host | default('$SMTPHOST') }} port {{ mailserver.port | default('$SMTPPORT') }}
+{% if mailserver.username %}
+    username "{{ mailserver.username | default('$SMTPUSER') }}" password "{{ mailserver.password | default('$SMTPPASS') }}"
+{% endif %}
+{% if mailserver.ssl %}
+    {{ mailserver.ssl }}
+{% endif %}
+{% endif %}
+
+{% if alert_email %}
+set alert {{ alert_email | default('$ALERTEMAIL') }}
+{% endif %}
+
+{% if mmonit %}
+set mmonit {{ mmonit.url | default('https://$MMONITUSER:$MMONITPASS@$MMONITHOST/collector') }}
+{% endif %}
+
+{% if httpd %}
+set httpd port {{ httpd.port | default(2812) }}
+{% if httpd.ssl %}
+    SSL enable
+    pemfile {{ httpd.ssl.pemfile | default('/etc/monit/certs/monit.pem') }}
+{% if httpd.ssl.allowselfcertification %}
+    allowselfcertification
+{% endif %}
+{% endif %}
+{% for allow in httpd.allows | default([]) %}
+    allow {{ allow }}
+{% endfor %}
+{% if httpd.basic_auth %}
+    allow {{ httpd.basic_auth.user | default('$LOCALUSER') }}:{{ httpd.basic_auth.password | default('$LOCALPASS') }}
+{% endif %}
+{% endif %}
